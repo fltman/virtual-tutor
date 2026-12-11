@@ -336,3 +336,14 @@ button { font: inherit; color: inherit; }
 .callout-hint { font-size: 13.5px; color: #c3cfdf; margin-top: 5px; }
 .callout-hint:empty { display: none; }
 .callout-cta { font: 10.5px/1 var(--mono); letter-spacing: .08em; color: var(--muted); margin-top: 10px; text-transform: uppercase; }
+
+/* ---------- dimning vid hovring: allt utom zonen man pekar på dämpas ---------- */
+.spot {
+  position: absolute; z-index: 1; pointer-events: none; border-radius: 4px; opacity: 0;
+  box-shadow: 0 0 0 200vmax rgba(4, 8, 14, .38);
+  transition: opacity .2s, left .18s var(--ease), top .18s var(--ease), width .18s var(--ease), height .18s var(--ease);
+}
+.spot.on { opacity: 1; }
+.spot.jump { transition: opacity .2s; }
+.item:hover { z-index: 2; }
+.hud.scanning .spot { display: none; }

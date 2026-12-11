@@ -113,6 +113,7 @@ async function loadRail() {
 async function openCard(id) {
   closeExplain();
   hideCallout();
+  hideSpot();
   const card = await api(`/api/cards/${id}`);
   current = card;
   $('#empty').classList.add('hidden');
@@ -127,6 +128,21 @@ async function openCard(id) {
   await img.decode().catch(() => {});
   analyze();
 }
+
+// ---------- dimning ----------
+// Ett hål i en tunn mörk hinna följer zonen man pekar på. Mellan zoner glider hålet i stället
+// för att hinnan blinkar; den tonas bort först en stund efter att musen lämnat alla zoner.
+let spotTimer = 0;
+function showSpot(itemEl) {
+  clearTimeout(spotTimer);
+  const spot = $('#spot');
+  const wasOn = spot.classList.contains('on');
+  spot.classList.toggle('jump', !wasOn); // första gången: hoppa dit, glid inte från förra stället
+  for (const k of ['left', 'top', 'width', 'height']) spot.style[k] = itemEl.style[k];
+  spot.classList.add('on');
+}
+function hideSpot() { clearTimeout(spotTimer); $('#spot').classList.remove('on'); }
+function hideSpotSoon() { clearTimeout(spotTimer); spotTimer = setTimeout(hideSpot, 110); }
 
 // ---------- utfällning ----------
 // En blå linje fälls ut från zonens hörn, via en knyck, till en ruta med texten. Rutan läggs
@@ -290,9 +306,9 @@ function renderHud(a) {
     if (b.y < 0.06) d.classList.add('below');
     d.dataset.kind = it.kind;
     d.append(el('span', 'tag', it.label.length > 42 ? it.label.slice(0, 40) + '…' : it.label), el('span', 'hint', it.hint));
-    d.onclick = () => { hideCallout(); openExplain(it, { fresh: true }); };
-    d.addEventListener('pointerenter', () => { if (!pan) showCallout(d, it); });
-    d.addEventListener('pointerleave', hideCallout);
+    d.onclick = () => { hideCallout(); hideSpot(); openExplain(it, { fresh: true }); };
+    d.addEventListener('pointerenter', () => { if (!pan) { showCallout(d, it); showSpot(d); } });
+    d.addEventListener('pointerleave', () => { hideCallout(); hideSpotSoon(); });
     return d;
   }));
 
