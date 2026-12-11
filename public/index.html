@@ -30,12 +30,29 @@
       <button class="btn primary big" id="emptyImport">Importera</button>
     </div>
 
+    <div class="callout" id="callout" aria-hidden="true">
+      <svg class="callout-line"><polyline id="calloutPath" points=""/><circle id="calloutDot" r="3.5"/></svg>
+      <div class="callout-box" id="calloutBox">
+        <div class="callout-kind" id="calloutKind"></div>
+        <div class="callout-label" id="calloutLabel"></div>
+        <div class="callout-hint" id="calloutHint"></div>
+        <div class="callout-cta">Klicka för att förklara</div>
+      </div>
+    </div>
     <div class="frame hidden" id="frame">
-      <img id="photo" alt="">
-      <div class="hud" id="hud">
-        <div class="scan"><div class="scan-line"></div></div>
-        <div class="readout" id="readout"></div>
-        <div class="items" id="items"></div>
+      <div class="zoom" id="zoom">
+        <img id="photo" alt="">
+        <div class="hud" id="hud">
+          <div class="scan"><div class="scan-line"></div></div>
+          <div class="items" id="items"></div>
+        </div>
+      </div>
+      <div class="readout" id="readout"></div>
+      <div class="zoom-ctl" id="zoomCtl">
+        <button data-zoom="out" title="Zooma ut (−)">−</button>
+        <span id="zoomVal">100 %</span>
+        <button data-zoom="in" title="Zooma in (+)">+</button>
+        <button data-zoom="fit" title="Hela bilden (0)">⤢</button>
       </div>
     </div>
 

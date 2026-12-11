@@ -19,7 +19,7 @@ Allt anpassas efter vem förklaringen är till och hur den ska förklaras.
 ## Så fungerar det
 
 1. **Importera** visar en QR-kod. Mobilen (på samma wifi) öppnar en enkel kamerasida och skickar fotot. Det går också att dra in, välja eller klistra in en bild.
-2. Claude Code ser bilden och svarar med begrepp, uppgifter och formler och deras exakta placering i pixlar. De visas som ett HUD-lager ovanpå kortet.
+2. Claude Code ser bilden och svarar med begrepp, uppgifter och formler och deras exakta placering i pixlar. De visas som ett HUD-lager ovanpå kortet. Håller du muspekaren över en zon fälls en linje ut till en ruta med namn och ledtråd. Med hjulet eller ett nyp zoomar du in i bilden, och sedan kan du dra för att flytta den. Dubbelklick eller `0` visar hela bilden igen.
 3. När du klickar på något körs två saker parallellt:
    - **Förklaringen** strömmas fram. Den har avsnitt, det viktigaste, en kontrollfråga och förslag att utforska vidare.
    - **Illustrationen** skrivs som ett kort skript mot det lilla ramverket [`tk`](public/tk.js), vilket tar cirka 15 s. Kraschar den rättar Claude den automatiskt en gång.

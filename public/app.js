@@ -112,6 +112,7 @@ async function loadRail() {
 
 async function openCard(id) {
   closeExplain();
+  hideCallout();
   const card = await api(`/api/cards/${id}`);
   current = card;
   $('#empty').classList.add('hidden');
@@ -120,11 +121,132 @@ async function openCard(id) {
   $('#readout').replaceChildren();
   $('#cardTitle').textContent = card.analysis?.title || '';
   document.querySelectorAll('.thumb').forEach((t) => t.classList.toggle('active', t.dataset.id === id));
+  resetZoom(false);
   const img = $('#photo');
   img.src = `/cards/${id}/${card.file}`;
   await img.decode().catch(() => {});
   analyze();
 }
+
+// ---------- utfällning ----------
+// En blå linje fälls ut från zonens hörn, via en knyck, till en ruta med texten. Rutan läggs
+// på den sida om zonen där det finns plats och hålls inom scenen.
+let calloutFor = null;
+function showCallout(itemEl, it) {
+  const stage = $('#stage').getBoundingClientRect();
+  const r0 = itemEl.getBoundingClientRect();
+  const r = { l: r0.left - stage.left, t: r0.top - stage.top, r: r0.right - stage.left, b: r0.bottom - stage.top };
+  const box = $('#calloutBox');
+  $('#calloutKind').textContent = KIND_LABEL[it.kind] || it.kind;
+  $('#calloutLabel').textContent = it.label;
+  $('#calloutHint').textContent = it.hint || '';
+  const co = $('#callout');
+  co.style.setProperty('--c', getComputedStyle(itemEl).getPropertyValue('--c'));
+  const W = stage.width, H = stage.height, bw = box.offsetWidth || 290, bh = box.offsetHeight || 96;
+  const reach = 30, run = 44, margin = 10;
+  const roomR = W - r.r - margin, roomL = r.l - margin;
+  const dir = roomR >= reach + run + bw || roomR >= roomL ? 1 : -1;
+  const up = r.t > 80 ? -1 : 1;
+  const A = { x: dir > 0 ? r.r : r.l, y: up < 0 ? r.t : r.b };
+  let cy = A.y + up * reach;
+  let bx = dir > 0 ? A.x + reach + run : A.x - reach - run - bw;
+  bx = Math.max(margin, Math.min(W - bw - margin, bx));
+  let by = Math.max(margin, Math.min(H - bh - margin, cy - 18));
+  cy = by + 18;
+  const C = { x: dir > 0 ? bx : bx + bw, y: cy };
+  const B = { x: A.x + dir * Math.min(reach, Math.abs(C.x - A.x) / 2), y: cy };
+  box.style.left = bx + 'px'; box.style.top = by + 'px';
+  const path = $('#calloutPath');
+  path.setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}`);
+  const len = Math.hypot(B.x - A.x, B.y - A.y) + Math.hypot(C.x - B.x, C.y - B.y);
+  path.style.transition = 'none';
+  path.style.strokeDasharray = len; path.style.strokeDashoffset = len;
+  $('#calloutDot').setAttribute('cx', A.x); $('#calloutDot').setAttribute('cy', A.y);
+  path.getBoundingClientRect(); // starta animationen från noll
+  path.style.transition = 'stroke-dashoffset .22s cubic-bezier(.2,.8,.2,1)';
+  path.style.strokeDashoffset = 0;
+  co.classList.add('on');
+  calloutFor = itemEl;
+}
+function hideCallout() {
+  calloutFor = null;
+  $('#callout').classList.remove('on');
+  const path = $('#calloutPath');
+  path.style.transition = 'none';
+  path.style.strokeDashoffset = path.style.strokeDasharray || 0;
+}
+
+// ---------- zoom i bilden ----------
+// Bild och HUD zoomas tillsammans inom kortets ram; etiketterna skalas tillbaka i CSS (--z).
+const zoom = { z: 1, x: 0, y: 0 };
+const ZMAX = 6;
+function applyZoom(smooth) {
+  if (calloutFor) hideCallout();
+  const box = $('#frame').getBoundingClientRect();
+  const w = box.width, h = box.height;
+  zoom.z = Math.min(ZMAX, Math.max(1, zoom.z));
+  zoom.x = Math.min(0, Math.max(w - w * zoom.z, zoom.x));
+  zoom.y = Math.min(0, Math.max(h - h * zoom.z, zoom.y));
+  const zl = $('#zoom');
+  zl.classList.toggle('smooth', !!smooth);
+  zl.style.transform = zoom.z === 1 ? '' : `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.z})`;
+  zl.style.setProperty('--z', zoom.z);
+  $('#frame').classList.toggle('zoomed', zoom.z > 1.001);
+  $('#zoomVal').textContent = Math.round(zoom.z * 100) + ' %';
+}
+// Zooma till z med punkten (px, py) i ramen stilla.
+function zoomAt(z, px, py, smooth) {
+  const nz = Math.min(ZMAX, Math.max(1, z));
+  zoom.x = px - (px - zoom.x) * (nz / zoom.z);
+  zoom.y = py - (py - zoom.y) * (nz / zoom.z);
+  zoom.z = nz;
+  applyZoom(smooth);
+}
+function resetZoom(smooth = true) { zoom.z = 1; zoom.x = 0; zoom.y = 0; applyZoom(smooth); }
+function zoomStep(f) {
+  const r = $('#frame').getBoundingClientRect();
+  zoomAt(zoom.z * f, r.width / 2, r.height / 2, true);
+}
+const canZoom = () => current && !$('#frame').classList.contains('hidden') && !$('#stage').classList.contains('focused') && !document.querySelector('dialog[open]');
+
+$('#frame').addEventListener('wheel', (e) => {
+  if (!canZoom()) return;
+  e.preventDefault();
+  const r = $('#frame').getBoundingClientRect();
+  // Nyp på styrplattan kommer som ctrl+hjul med små steg; mushjulet ger stora.
+  const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+  zoomAt(zoom.z * Math.exp(-dy * (e.ctrlKey ? 0.01 : 0.0022)), e.clientX - r.left, e.clientY - r.top, false);
+}, { passive: false });
+
+let pan = null, panned = false;
+$('#frame').addEventListener('pointerdown', (e) => {
+  if (e.button !== 0 || zoom.z <= 1 || e.target.closest('.zoom-ctl, .readout') || !canZoom()) return;
+  pan = { id: e.pointerId, sx: e.clientX, sy: e.clientY, x: zoom.x, y: zoom.y };
+  panned = false;
+});
+window.addEventListener('pointermove', (e) => {
+  if (!pan || e.pointerId !== pan.id) return;
+  const dx = e.clientX - pan.sx, dy = e.clientY - pan.sy;
+  if (!panned && Math.hypot(dx, dy) < 4) return;
+  if (!panned) { panned = true; $('#frame').classList.add('panning'); }
+  zoom.x = pan.x + dx; zoom.y = pan.y + dy;
+  applyZoom(false);
+});
+window.addEventListener('pointerup', () => { if (pan) { pan = null; $('#frame').classList.remove('panning'); } });
+// Ett drag är inget klick på ett begrepp.
+$('#frame').addEventListener('click', (e) => { if (panned) { e.stopPropagation(); e.preventDefault(); panned = false; } }, true);
+$('#frame').addEventListener('dblclick', (e) => {
+  if (!canZoom() || e.target.closest('.item, .zoom-ctl, .readout')) return;
+  const r = $('#frame').getBoundingClientRect();
+  if (zoom.z > 1.001) resetZoom(); else zoomAt(2.5, e.clientX - r.left, e.clientY - r.top, true);
+});
+$('#zoomCtl').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.zoom === 'in') zoomStep(1.5);
+  else if (b.dataset.zoom === 'out') zoomStep(1 / 1.5);
+  else resetZoom();
+});
+window.addEventListener('resize', () => applyZoom(false));
 
 async function analyze() {
   if (!current) return;
@@ -168,7 +290,9 @@ function renderHud(a) {
     if (b.y < 0.06) d.classList.add('below');
     d.dataset.kind = it.kind;
     d.append(el('span', 'tag', it.label.length > 42 ? it.label.slice(0, 40) + '…' : it.label), el('span', 'hint', it.hint));
-    d.onclick = () => openExplain(it, { fresh: true });
+    d.onclick = () => { hideCallout(); openExplain(it, { fresh: true }); };
+    d.addEventListener('pointerenter', () => { if (!pan) showCallout(d, it); });
+    d.addEventListener('pointerleave', hideCallout);
     return d;
   }));
 
@@ -709,6 +833,11 @@ document.querySelectorAll('[data-close]').forEach((b) => { b.onclick = () => b.c
 document.querySelectorAll('dialog').forEach((d) => d.addEventListener('click', (e) => { if (e.target === d) d.close(); }));
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !document.querySelector('dialog[open]') && !$('#explain').classList.contains('hidden')) closeExplain();
+  if (canZoom() && !e.metaKey && !e.ctrlKey && !e.altKey && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) {
+    if (e.key === '+' || e.key === '=') zoomStep(1.5);
+    else if (e.key === '-') zoomStep(1 / 1.5);
+    else if (e.key === '0') resetZoom();
+  }
 });
 
 // ---------- start ----------
