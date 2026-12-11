@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutor</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-dot"></span>tutor</div>
+  <div class="card-title" id="cardTitle"></div>
+  <div class="top-actions">
+    <button class="pill" id="profilePill" title="Vem förklarar jag för?"></button>
+    <button class="btn primary" id="importBtn">Importera</button>
+    <button class="icon-btn" id="settingsBtn" title="Inställningar" aria-label="Inställningar">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="main">
+  <nav class="rail" id="rail"></nav>
+
+  <section class="stage" id="stage">
+    <div class="empty" id="empty">
+      <div class="empty-reticle"><span></span><span></span><span></span><span></span></div>
+      <h1>Fota något du vill förstå</h1>
+      <p>En boksida, en whiteboard, ett arbetsblad. Klicka på det som lyser upp.</p>
+      <button class="btn primary big" id="emptyImport">Importera</button>
+    </div>
+
+    <div class="frame hidden" id="frame">
+      <img id="photo" alt="">
+      <div class="hud" id="hud">
+        <div class="scan"><div class="scan-line"></div></div>
+        <div class="readout" id="readout"></div>
+        <div class="items" id="items"></div>
+      </div>
+    </div>
+
+    <div class="explain hidden" id="explain">
+      <div class="explain-panel">
+        <header class="ex-head">
+          <div class="ex-trail" id="exTrail"></div>
+          <div class="ex-title-row">
+            <span class="kind-tag" id="exKind"></span>
+            <h2 id="exTitle"></h2>
+          </div>
+          <p class="ex-one" id="exOne"></p>
+          <div class="ex-tools">
+            <button class="icon-btn close" id="closeExplain" title="Tillbaka till kortet (Esc)" aria-label="Stäng">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+          </div>
+        </header>
+        <div class="ex-body">
+          <article class="ex-text" id="exText"></article>
+          <aside class="ex-visual">
+            <div class="widget-frame" id="widgetFrame">
+              <div class="widget-wait" id="widgetWait">
+                <div class="orbit"><i></i><i></i><i></i></div>
+                <span id="widgetWaitText">Ritar en interaktiv illustration</span>
+              </div>
+            </div>
+            <div class="widget-caption" id="widgetCaption"></div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Importera -->
+<dialog class="modal" id="importModal">
+  <div class="modal-inner import">
+    <button class="icon-btn modal-close" data-close aria-label="Stäng"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <h3>Ta ett kort med mobilen</h3>
+    <div class="qr-wrap"><div class="qr" id="qr"></div><div class="qr-corners"><span></span><span></span><span></span><span></span></div></div>
+    <p class="muted">Skanna med mobilens kamera. Mobilen måste vara på samma wifi.</p>
+    <code class="qr-url" id="qrUrl"></code>
+    <div class="drop" id="drop">
+      <span>eller dra in en bild hit</span>
+      <label class="btn ghost">Välj fil<input type="file" accept="image/*" id="fileInput" hidden></label>
+    </div>
+  </div>
+</dialog>
+
+<!-- Inställningar -->
+<dialog class="modal" id="settingsModal">
+  <div class="modal-inner settings">
+    <button class="icon-btn modal-close" data-close aria-label="Stäng"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <h3>Inställningar</h3>
+    <div class="set-grid">
+      <div class="profiles">
+        <div class="set-label">Profiler</div>
+        <div id="profileList"></div>
+        <button class="btn ghost small" id="addProfile">+ Ny profil</button>
+      </div>
+      <div class="profile-edit">
+        <label class="field"><span>Namn</span><input id="pName"></label>
+        <label class="field"><span>Vem förklarar jag för?</span><textarea id="pWho" rows="3"></textarea></label>
+        <label class="field"><span>Hur ska jag förklara?</span><textarea id="pHow" rows="4"></textarea></label>
+        <div class="row">
+          <label class="field"><span>Språk</span>
+            <select id="pLang">
+              <option>svenska</option><option>engelska</option><option>norska</option><option>danska</option><option>finska</option>
+              <option>tyska</option><option>franska</option><option>spanska</option><option>arabiska</option><option>ukrainska</option>
+            </select>
+          </label>
+          <div class="field"><span>Längd</span>
+            <div class="seg" id="pLength"><button data-v="kort">Kort</button><button data-v="medel">Medel</button><button data-v="lång">Lång</button></div>
+          </div>
+        </div>
+        <button class="btn ghost small danger" id="deleteProfile">Ta bort profilen</button>
+      </div>
+    </div>
+
+    <div class="set-section">
+      <div class="set-label">Röst · ElevenLabs v4 Turbo</div>
+      <div class="row">
+        <label class="field grow"><span>Röst</span><select id="sVoice"></select></label>
+        <label class="field"><span>Tempo <b id="sRateVal"></b></span><input type="range" id="sRate" min="0.7" max="1.2" step="0.05"></label>
+      </div>
+      <p class="muted small">Talet skapas först när du klickar på Lyssna. Ljudet sparas, så samma förklaring kostar bara en gång.</p>
+    </div>
+
+    <div class="set-section">
+      <div class="set-label">Claude Code</div>
+      <div class="row">
+        <label class="field"><span>Hitta begrepp</span><select id="mAnalysis"><option value="sonnet">Sonnet</option><option value="opus">Opus</option><option value="haiku">Haiku</option></select></label>
+        <label class="field"><span>Förklaring</span><select id="mExplain"><option value="sonnet">Sonnet</option><option value="opus">Opus</option><option value="haiku">Haiku</option></select></label>
+        <label class="field"><span>Illustration</span><select id="mWidget"><option value="opus">Opus</option><option value="sonnet">Sonnet</option><option value="haiku">Haiku</option></select></label>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast hidden" id="toast"></div>
+
+<script type="module" src="/app.js"></script>
+</body>
+</html>

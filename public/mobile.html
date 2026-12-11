@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06080c">
+<title>Tutor · kamera</title>
+<style>
+  :root { --cyan: #5ee6ff; --muted: #8a9bb3; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { background: radial-gradient(600px 500px at 50% 30%, #0e1520, #06080c 70%); color: #e8eef7; font: 16px/1.5 system-ui, -apple-system, sans-serif;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 24px; text-align: center; -webkit-font-smoothing: antialiased; }
+  .preview { width: min(84vw, 420px); aspect-ratio: 3/4; border-radius: 14px; position: relative; background: rgba(255,255,255,.03) center/cover no-repeat; }
+  .preview span { position: absolute; width: 26px; height: 26px; border: 2px solid var(--cyan); }
+  .preview span:nth-child(1) { top: 0; left: 0; border-right: 0; border-bottom: 0; }
+  .preview span:nth-child(2) { top: 0; right: 0; border-left: 0; border-bottom: 0; }
+  .preview span:nth-child(3) { bottom: 0; left: 0; border-right: 0; border-top: 0; }
+  .preview span:nth-child(4) { bottom: 0; right: 0; border-left: 0; border-top: 0; }
+  .preview.sending::after { content: ""; position: absolute; inset: 0; border-radius: 14px; background: linear-gradient(180deg, transparent 60%, rgba(94,230,255,.35) 98%, transparent) 0 -100% / 100% 100% no-repeat; animation: sweep 1.2s linear infinite; }
+  @keyframes sweep { to { background-position: 0 200%; } }
+  .shutter { width: 84px; height: 84px; border-radius: 50%; border: 3px solid #e8eef7; background: transparent; padding: 6px; cursor: pointer; }
+  .shutter i { display: block; width: 100%; height: 100%; border-radius: 50%; background: #e8eef7; transition: transform .15s; }
+  .shutter:active i { transform: scale(.88); }
+  .status { min-height: 24px; color: var(--muted); }
+  .status.ok { color: var(--cyan); }
+  .status.err { color: #ff8a8a; }
+  label.alt { color: var(--muted); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+</style>
+</head>
+<body>
+  <div class="preview" id="preview"><span></span><span></span><span></span><span></span></div>
+  <div class="status" id="status">Fota det du vill förstå</div>
+  <label class="shutter" aria-label="Ta kort"><i></i><input type="file" accept="image/*" capture="environment" id="cam" hidden></label>
+  <label class="alt">Välj en bild i stället<input type="file" accept="image/*" id="pick" hidden></label>
+<script src="/mobile.js"></script>
+</body>
+</html>

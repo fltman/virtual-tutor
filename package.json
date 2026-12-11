@@ -1,0 +1,24 @@
+{
+  "name": "virtual-tutor",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Webbskal på Claude Code: fota en sida med mobilen, se begreppen i ett HUD-lager, klicka för en förklaring med text, tal och interaktiv illustration.",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node test/partial-json.test.mjs"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "qrcode": "^1.5.4"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/fltman/virtual-tutor.git"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
